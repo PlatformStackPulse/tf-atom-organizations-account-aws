@@ -3,9 +3,40 @@
 [![CI](https://github.com/PlatformStackPulse/tf-atom-organizations-account-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-atom-organizations-account-aws/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6.0-blueviolet)
 
-## Purpose
+Provisions an AWS Organizations member account with a tf-label–derived name, configurable IAM billing access, cross-account role, and parent OU placement.
 
-AWS Organizations member account with configurable IAM access and parent OU.
+## Features
+
+- Creates an `aws_organizations_account` under an AWS Organization.
+- Names the account from the [tf-label](https://github.com/PlatformStackPulse/tf-label) `id` (e.g. `eg-test-thing`), so account naming stays consistent across the fleet.
+- Configurable placement under a specific Organizational Unit or the org root via `parent_id`.
+- Configurable IAM billing access (`iam_user_access_to_billing`) and cross-account access role (`role_name`).
+- Validated `email` input to catch malformed account owner addresses early.
+- `close_on_deletion` toggle to control whether the account is closed when the resource is destroyed.
+- Full tf-label context support (`namespace`, `environment`, `stage`, `name`, tags, `enabled`, and context chaining).
+- `enabled = false` short-circuits the module so it creates no resources.
+
+## Usage
+
+```hcl
+module "org_account" {
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-organizations-account-aws.git?ref=v1.0.0"
+
+  # tf-label context
+  namespace = "eg"
+  stage     = "prod"
+  name      = "workloads"
+
+  # Required
+  email = "aws+eg-prod-workloads@example.com"
+
+  # Optional
+  parent_id                  = "ou-abcd-12345678"
+  iam_user_access_to_billing = "ALLOW"
+  role_name                  = "OrganizationAccountAccessRole"
+  close_on_deletion          = false
+}
+```
 
 ## Module Documentation
 
@@ -70,3 +101,19 @@ AWS Organizations member account with configurable IAM access and parent OU.
 | <a name="output_id"></a> [id](#output\_id) | ID of the account |
 | <a name="output_name"></a> [name](#output\_name) | Name of the account |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Unit tests use the Terraform test framework with a mocked AWS provider (no real
+AWS calls, no credentials required). They assert on plan-known values — the
+tf-label account name, resource count, input pass-throughs, and the disabled
+short-circuit.
+
+```bash
+# Unit tests (mocked provider)
+terraform init -backend=false
+terraform test -test-directory=tests/unit
+
+# Or via the Makefile
+make test-unit
+```
