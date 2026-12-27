@@ -26,7 +26,7 @@ Provisions an AWS Organizations member account with a tf-label–derived name, c
 
 ```hcl
 module "org_account" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-organizations-account-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-organizations-account-aws.git?ref=v1.1.0"
 
   # tf-label context
   namespace = "eg"
